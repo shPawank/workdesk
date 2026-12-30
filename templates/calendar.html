@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WorkDesk | Calendar</title>
+
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        color: #1f2937;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        height: 74px;
+        padding: 0 30px;
+        border-bottom: 1px solid #e5e7eb;
+        backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        color: #2563eb;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+
+      .header-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .avatar {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 50%;
+        font-weight: 800;
+      }
+
+      .layout {
+        display: flex;
+        min-height: calc(100vh - 75px);
+      }
+
+      aside {
+        position: sticky;
+        top: 74px;
+        width: 238px;
+        height: calc(100vh - 74px);
+        background: #ffffff;
+        padding: 25px 18px;
+        border-right: 1px solid #e5e7eb;
+      }
+
+      aside strong {
+        display: block;
+        margin: 0 12px 16px;
+        color: #94a3b8;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+      aside ul { list-style: none; padding: 0; margin: 0; }
+      aside li { margin-bottom: 5px; }
+
+      aside a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 13px;
+        border-radius: 10px;
+        color: #374151;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      aside a:hover,
+      aside a.active {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+
+      aside hr {
+        margin: 18px 12px;
+        border: 0;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      main {
+        flex: 1;
+        padding: 32px;
+        min-width: 0;
+      }
+
+      .welcome { margin-bottom: 25px; }
+      .welcome p { color: #6b7280; }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.8fr) minmax(0, 2fr);
+        gap: 20px;
+      }
+
+      .panel,
+      .event-card {
+        background: #ffffff;
+        padding: 22px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+      }
+
+      .panel h3 { margin-top: 0; }
+      .form-group { margin-bottom: 16px; }
+      label { display: block; margin-bottom: 7px; font-weight: 600; }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      textarea { resize: vertical; min-height: 92px; }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .checkbox-row input {
+        width: auto;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 11px 16px;
+        background: #2563eb;
+        color: #ffffff;
+        border: 1px solid #2563eb;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .button.secondary {
+        background: #ffffff;
+        color: #2563eb;
+      }
+
+      .button.danger {
+        background: #ffffff;
+        color: #dc2626;
+        border-color: #dc2626;
+      }
+
+      .calendar-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .calendar-toolbar h3 { margin: 0; }
+
+      .calendar-nav {
+        display: flex;
+        gap: 8px;
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .weekday {
+        padding: 10px 6px;
+        background: #f9fafb;
+        border-right: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #6b7280;
+      }
+
+      .day {
+        min-height: 125px;
+        padding: 8px;
+        border-right: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e5e7eb;
+        background: #ffffff;
+        overflow-wrap: anywhere;
+      }
+
+      .day.empty {
+        background: #f9fafb;
+      }
+
+      .day-number {
+        display: block;
+        margin-bottom: 6px;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .calendar-event {
+        display: block;
+        margin-bottom: 5px;
+        padding: 5px 7px;
+        border-radius: 6px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 11px;
+        text-decoration: none;
+      }
+
+      .event-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .event-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        overflow-wrap: anywhere;
+      }
+
+      .event-card h4 { margin: 0 0 7px; }
+      .event-card p { margin: 5px 0; color: #6b7280; }
+      .event-card form { margin: 0; }
+      .event-card .button { padding: 8px 12px; font-size: 13px; }
+      .empty { color: #6b7280; }
+
+      .notification-bar {
+        margin-bottom: 20px;
+        padding: 14px 16px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+      }
+
+      .notification-bar p { margin: 0 0 10px; color: #374151; }
+
+      @media (max-width: 900px) {
+        header { padding: 0 20px; }
+        .layout { flex-direction: column; }
+
+        aside {
+          position: static;
+          width: 100%;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid #e5e7eb;
+        }
+
+        aside ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+          margin: 0;
+        }
+
+        aside strong,
+        aside hr { display: none; }
+
+        aside li { margin: 0; }
+        aside a { padding: 10px 12px; }
+
+        .content-grid { grid-template-columns: 1fr; }
+        main { padding: 20px; }
+      }
+
+      @media (max-width: 650px) {
+        .header-user span:last-child { display: none; }
+        .calendar-grid {
+          grid-template-columns: repeat(7, minmax(42px, 1fr));
+          overflow-x: auto;
+        }
+
+        .day { min-height: 95px; }
+        .calendar-toolbar { align-items: flex-start; flex-direction: column; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="brand">WorkDesk</div>
+      <div class="header-user">
+        <div class="avatar">{{ full_name[0]|upper }}</div>
+        <span>{{ full_name }}</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <strong>Workspace</strong>
+        <ul>
+          <li><a href="/dashboard">🏠 Dashboard</a></li>
+          <li><a href="/tasks">✅ Tasks</a></li>
+          <li><a href="/notes">📝 Notes</a></li>
+          <li><a href="/links">🔗 Saved Links</a></li>
+          <li><a href="/calendar" class="active">📅 Calendar</a></li>
+          <li><a href="/reminders">🔔 Reminders</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a href="/profile">👤 Profile</a></li>
+          <li><a href="/logout">🚪 Logout</a></li>
+        </ul>
+      </aside>
+
+      <main>
+        <section class="welcome">
+          <h2>My Calendar 📅</h2>
+          <p>Create events, set reminders, and view everything in your WorkDesk calendar.</p>
+        </section>
+
+        <section class="notification-bar">
+          <p id="notification-status">Browser notifications are not enabled.</p>
+          <button type="button" id="notification-button" class="button">
+            Enable notifications
+          </button>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel">
+            <h3>Create an event</h3>
+            <form action="/calendar/events" method="post">
+              <div class="form-group">
+                <label for="title">Event title</label>
+                <input id="title" name="title" maxlength="200"
+                       placeholder="What is happening?" required />
+              </div>
+
+              <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description"
+                          placeholder="Add event details..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="start_at">Starts</label>
+                <input id="start_at" name="start_at" type="datetime-local" required />
+              </div>
+
+              <div class="form-group">
+                <label for="end_at">Ends</label>
+                <input id="end_at" name="end_at" type="datetime-local" />
+              </div>
+
+              <div class="form-group checkbox-row">
+                <input id="reminder_enabled" name="reminder_enabled"
+                       type="checkbox" value="true" />
+                <label for="reminder_enabled" style="margin: 0;">Add a reminder</label>
+              </div>
+
+              <div class="form-group">
+                <label for="reminder_minutes">Remind me before</label>
+                <select id="reminder_minutes" name="reminder_minutes">
+                  <option value="0">At event start</option>
+                  <option value="5">5 minutes</option>
+                  <option value="15" selected>15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="1440">1 day</option>
+                </select>
+              </div>
+
+              <button type="submit" class="button">+ Add Event</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="calendar-toolbar">
+              <h3>{{ month_name }}</h3>
+              <div class="calendar-nav">
+                <a href="/calendar?month={{ previous_month }}" class="button secondary">← Previous</a>
+                <a href="/calendar" class="button secondary">Today</a>
+                <a href="/calendar?month={{ next_month }}" class="button secondary">Next →</a>
+              </div>
+            </div>
+
+            <div class="calendar-grid">
+              {% for weekday in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
+              <div class="weekday">{{ weekday }}</div>
+              {% endfor %}
+
+              {% for day in calendar_days %}
+              <div class="day {% if not day.day %}empty{% endif %}">
+                {% if day.day %}
+                <span class="day-number">{{ day.day }}</span>
+                {% for event in day.events %}
+                <span class="calendar-event">{{ event[1] }}</span>
+                {% endfor %}
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="event-list">
+              {% if events %}
+              {% for event in events %}
+              <article class="event-card">
+                <div>
+                  <h4>{{ event[1] }}</h4>
+                  {% if event[2] %}
+                  <p>{{ event[2] }}</p>
+                  {% endif %}
+                  <p>Starts: {{ event[3] }}</p>
+                  {% if event[4] %}
+                  <p>Ends: {{ event[4] }}</p>
+                  {% endif %}
+                </div>
+                <form action="/calendar/events/{{ event[0] }}/delete" method="post"
+                      onsubmit="return confirm('Delete this event and its reminder?');">
+                  <button type="submit" class="button danger">Delete</button>
+                </form>
+              </article>
+              {% endfor %}
+              {% else %}
+              <p class="empty">No events in this month. Create one using the form.</p>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const notificationButton = document.getElementById("notification-button");
+      const notificationStatus = document.getElementById("notification-status");
+
+      function updateNotificationUI() {
+        if (!("Notification" in window)) {
+          notificationStatus.textContent = "This browser does not support desktop notifications.";
+          notificationButton.hidden = true;
+          return;
+        }
+
+        if (Notification.permission === "granted") {
+          notificationStatus.textContent = "Browser notifications enabled.";
+          notificationButton.hidden = true;
+          return;
+        }
+
+        if (Notification.permission === "denied") {
+          notificationStatus.textContent = "Notifications are blocked. Allow them in browser site settings.";
+          notificationButton.hidden = true;
+          return;
+        }
+
+        notificationStatus.textContent = "Enable notifications for event reminders.";
+        notificationButton.hidden = false;
+      }
+
+      notificationButton.addEventListener("click", async () => {
+        if ("Notification" in window) {
+          await Notification.requestPermission();
+        }
+        updateNotificationUI();
+        checkDueReminders();
+      });
+
+      function checkDueReminders() {
+        if (!("Notification" in window) ||
+            Notification.permission !== "granted") {
+          return;
+        }
+
+        const now = Date.now();
+        const reminders = [
+          {% for reminder in reminders %}
+          {
+            id: {{ reminder[0] }},
+            title: {{ reminder[1]|tojson }},
+            description: {{ reminder[2]|tojson }},
+            remindAt: {{ reminder[3]|string|tojson }}
+          }{% if not loop.last %},{% endif %}
+          {% endfor %}
+        ];
+
+        reminders.forEach((reminder) => {
+          const remindAt = new Date(reminder.remindAt.replace(" ", "T")).getTime();
+          const sessionKey = `workdesk-calendar-reminder-${reminder.id}`;
+          if (!Number.isFinite(remindAt) || remindAt > now ||
+              sessionStorage.getItem(sessionKey)) {
+            return;
+          }
+
+          const notification = new Notification(reminder.title, {
+            body: reminder.description || "Your reminder is due.",
+            tag: sessionKey
+          });
+          notification.onclick = () => {
+            window.focus();
+            window.location.href = "/reminders";
+          };
+          sessionStorage.setItem(sessionKey, "notified");
+        });
+      }
+
+      updateNotificationUI();
+      checkDueReminders();
+      setInterval(checkDueReminders, 15000);
+    </script>
+  </body>
+</html>
